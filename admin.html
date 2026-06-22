@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — TalentFlow</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Inter',sans-serif;}
+
+    .portal{position:relative;min-height:100vh;overflow-x:hidden;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);padding-bottom:3rem;}
+
+    .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:0.22;pointer-events:none;animation:float 8s ease-in-out infinite;}
+    .orb1{width:500px;height:500px;background:radial-gradient(circle,#7c3aed,transparent);top:-150px;left:-100px;}
+    .orb2{width:350px;height:350px;background:radial-gradient(circle,#06b6d4,transparent);top:30%;right:-80px;animation-delay:-3s;}
+    .orb3{width:300px;height:300px;background:radial-gradient(circle,#ec4899,transparent);bottom:5%;left:10%;animation-delay:-5s;}
+    @keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-25px) scale(1.04);}}
+
+    /* NAV */
+    .navbar{position:relative;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:1.25rem 2rem;background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);border-bottom:0.5px solid rgba(255,255,255,0.1);}
+    .nav-brand{display:flex;align-items:center;gap:10px;}
+    .nav-logo{width:36px;height:36px;background:linear-gradient(135deg,#7c3aed,#06b6d4);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+    .nav-title{font-size:1.1rem;font-weight:600;color:#fff;letter-spacing:-0.01em;}
+    .nav-subtitle{font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:0.05em;text-transform:uppercase;}
+    .back-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.08);border:0.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.85);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;font-family:inherit;text-decoration:none;}
+    .back-btn:hover{background:rgba(255,255,255,0.14);color:#fff;}
+
+    /* CONTENT */
+    .content{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:2rem 1.5rem 0;}
+
+    /* STATS */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:1.75rem;}
+    .stat-card{background:rgba(255,255,255,0.07);backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.12);border-radius:14px;padding:1.1rem 1.25rem;display:flex;align-items:center;gap:14px;}
+    .stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;}
+    .ic-purple{background:rgba(167,139,250,0.2);color:#c4b5fd;}
+    .ic-cyan{background:rgba(103,232,249,0.15);color:#67e8f9;}
+    .ic-amber{background:rgba(251,191,36,0.15);color:#fde68a;}
+    .ic-green{background:rgba(52,211,153,0.15);color:#6ee7b7;}
+    .ic-red{background:rgba(248,113,113,0.15);color:#fca5a5;}
+    .stat-label{font-size:10px;font-weight:500;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;}
+    .stat-number{font-size:1.75rem;font-weight:700;color:#ffffff;line-height:1;}
+
+    /* CONTROLS */
+    .controls{display:flex;gap:10px;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;}
+    .search-wrap{flex:1;min-width:200px;position:relative;}
+    .search-wrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,0.3);font-size:15px;pointer-events:none;}
+    .search-box{width:100%;padding:10px 12px 10px 34px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.12);border-radius:9px;font-size:13px;color:#fff;font-family:inherit;outline:none;transition:all 0.2s;}
+    .search-box::placeholder{color:rgba(255,255,255,0.25);}
+    .search-box:focus{border-color:rgba(124,58,237,0.6);background:rgba(124,58,237,0.08);}
+    .filter-select{padding:10px 12px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.12);border-radius:9px;font-size:13px;color:rgba(255,255,255,0.8);font-family:inherit;outline:none;cursor:pointer;}
+    .filter-select option{background:#1e1b4b;color:#fff;}
+    .refresh-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:rgba(124,58,237,0.2);border:0.5px solid rgba(124,58,237,0.4);color:#c4b5fd;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all 0.2s;}
+    .refresh-btn:hover{background:rgba(124,58,237,0.3);}
+
+    /* TABLE */
+    .table-card{background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);border:0.5px solid rgba(255,255,255,0.1);border-radius:16px;overflow:hidden;}
+    .table-wrap{overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;min-width:700px;}
+    thead tr{background:rgba(255,255,255,0.06);border-bottom:0.5px solid rgba(255,255,255,0.1);}
+    th{padding:12px 16px;text-align:left;font-size:10px;font-weight:600;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.07em;white-space:nowrap;}
+    td{padding:14px 16px;border-bottom:0.5px solid rgba(255,255,255,0.06);vertical-align:middle;}
+    tbody tr:last-child td{border-bottom:none;}
+    tbody tr{transition:background 0.15s;}
+    tbody tr:hover{background:rgba(255,255,255,0.04);}
+
+    .applicant-name{font-size:14px;font-weight:600;color:#ffffff;}
+    .applicant-email{font-size:12px;color:rgba(255,255,255,0.45);margin-top:2px;}
+    .td-position{font-size:13px;font-weight:500;color:#e2e8f0;}
+    .td-exp{font-size:13px;color:#cbd5e1;}
+    .td-date{font-size:12px;color:rgba(255,255,255,0.5);}
+
+    /* BADGES */
+    .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;}
+    .b-new{background:rgba(255,255,255,0.1);color:#f1f5f9;}
+    .b-reviewing{background:rgba(251,191,36,0.18);color:#fde68a;border:0.5px solid rgba(251,191,36,0.3);}
+    .b-shortlisted{background:rgba(52,211,153,0.18);color:#6ee7b7;border:0.5px solid rgba(52,211,153,0.3);}
+    .b-rejected{background:rgba(248,113,113,0.15);color:#fca5a5;border:0.5px solid rgba(248,113,113,0.25);}
+
+    /* ACTION BUTTONS */
+    .action-btns{display:flex;gap:5px;}
+    .act-btn{width:30px;height:30px;border-radius:7px;border:0.5px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.7);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all 0.15s;font-family:inherit;}
+    .act-btn.v:hover{background:rgba(56,189,248,0.2);color:#67e8f9;border-color:rgba(56,189,248,0.3);}
+    .act-btn.e:hover{background:rgba(251,191,36,0.18);color:#fde68a;border-color:rgba(251,191,36,0.3);}
+    .act-btn.d:hover{background:rgba(248,113,113,0.18);color:#fca5a5;border-color:rgba(248,113,113,0.3);}
+    .act-btn.r:hover{background:rgba(52,211,153,0.18);color:#6ee7b7;border-color:rgba(52,211,153,0.3);}
+
+    /* EMPTY / LOADING */
+    .state-row td{text-align:center;padding:3rem;color:rgba(255,255,255,0.35);font-size:14px;}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:1000;justify-content:center;align-items:center;padding:1rem;}
+    .modal-overlay.active{display:flex;}
+    .modal{background:#1a1535;border:0.5px solid rgba(255,255,255,0.12);border-radius:18px;padding:2rem;width:100%;max-width:560px;max-height:85vh;overflow-y:auto;position:relative;animation:modalIn 0.25s ease;}
+    @keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(0.98);}to{opacity:1;transform:none;}}
+    .modal-close{position:absolute;top:14px;right:16px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.1);border-radius:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,0.5);font-size:15px;transition:all 0.15s;}
+    .modal-close:hover{background:rgba(255,255,255,0.12);color:#fff;}
+    .modal-title{font-size:1.05rem;font-weight:600;color:#fff;margin-bottom:1.5rem;display:flex;align-items:center;gap:8px;}
+    .modal-title i{color:#a78bfa;}
+
+    /* VIEW DETAILS */
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .detail-item{background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 14px;}
+    .detail-item.full{grid-column:1/-1;}
+    .detail-label{font-size:10px;font-weight:600;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;}
+    .detail-value{font-size:13px;color:#e2e8f0;line-height:1.5;word-break:break-word;}
+    .detail-value a{color:#67e8f9;text-decoration:none;}
+    .detail-value a:hover{text-decoration:underline;}
+
+    /* EDIT FORM */
+    .edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .field{display:flex;flex-direction:column;gap:5px;}
+    .field.full{grid-column:1/-1;}
+    .field label{font-size:11px;font-weight:600;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.04em;}
+    .field input,.field select,.field textarea{padding:9px 12px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.12);border-radius:9px;font-size:13px;color:#fff;font-family:inherit;outline:none;transition:all 0.2s;}
+    .field input::placeholder,.field textarea::placeholder{color:rgba(255,255,255,0.2);}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(124,58,237,0.6);background:rgba(124,58,237,0.08);}
+    .field select{cursor:pointer;color:rgba(255,255,255,0.8);}
+    .field select option{background:#1e1b4b;color:#fff;}
+    .field textarea{resize:vertical;min-height:70px;line-height:1.5;}
+    .modal-actions{display:flex;gap:10px;margin-top:1.5rem;}
+    .btn-save{flex:1;padding:11px;background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s;}
+    .btn-save:hover{opacity:0.9;transform:translateY(-1px);}
+    .btn-cancel{padding:11px 20px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.7);border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:all 0.2s;}
+    .btn-cancel:hover{background:rgba(255,255,255,0.12);color:#fff;}
+
+    /* TOAST */
+    .toast{position:fixed;top:20px;right:20px;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:2000;backdrop-filter:blur(20px);display:none;}
+    .toast.success{background:rgba(16,185,129,0.15);border:0.5px solid rgba(16,185,129,0.35);color:#6ee7b7;}
+    .toast.error{background:rgba(239,68,68,0.15);border:0.5px solid rgba(239,68,68,0.3);color:#fca5a5;}
+
+    @media(max-width:640px){
+      .stats-grid{grid-template-columns:1fr 1fr;}
+      .detail-grid,.edit-grid{grid-template-columns:1fr;}
+      .detail-item.full,.field.full{grid-column:1;}
+      .content{padding:1.25rem 1rem 0;}
+      .navbar{padding:1rem;}
+    }
+  </style>
+</head>
+<body>
+<div class="portal">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo"><i class="ti ti-settings" style="color:#fff;font-size:18px;" aria-hidden="true"></i></div>
+      <div>
+        <div class="nav-title">Admin Panel</div>
+        <div class="nav-subtitle">TalentFlow</div>
+      </div>
+    </div>
+    <a href="index.html" class="back-btn">
+      <i class="ti ti-arrow-left" aria-hidden="true"></i> Back to portal
+    </a>
+  </nav>
+
+  <div class="content">
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon ic-purple"><i class="ti ti-users" aria-hidden="true"></i></div>
+        <div><div class="stat-label">Total</div><div class="stat-number" id="totalCount">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon ic-cyan"><i class="ti ti-inbox" aria-hidden="true"></i></div>
+        <div><div class="stat-label">New</div><div class="stat-number" id="newCount">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon ic-amber"><i class="ti ti-eye" aria-hidden="true"></i></div>
+        <div><div class="stat-label">Reviewing</div><div class="stat-number" id="reviewingCount">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon ic-green"><i class="ti ti-star" aria-hidden="true"></i></div>
+        <div><div class="stat-label">Shortlisted</div><div class="stat-number" id="shortlistedCount">—</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon ic-red"><i class="ti ti-x" aria-hidden="true"></i></div>
+        <div><div class="stat-label">Rejected</div><div class="stat-number" id="rejectedCount">—</div></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" class="search-box" id="searchBox" placeholder="Search by name, email, or position…">
+      </div>
+      <select class="filter-select" id="statusFilter">
+        <option value="">All statuses</option>
+        <option value="New">New</option>
+        <option value="Reviewing">Reviewing</option>
+        <option value="Shortlisted">Shortlisted</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+      <button class="refresh-btn" onclick="loadApplications()">
+        <i class="ti ti-refresh" aria-hidden="true"></i> Refresh
+      </button>
+    </div>
+
+    <div class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Applicant</th>
+              <th>Position</th>
+              <th>Experience</th>
+              <th>Status</th>
+              <th>Applied</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="applicationsTable">
+            <tr class="state-row"><td colspan="6">Loading applications…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('viewModal')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="modal-title"><i class="ti ti-id-badge-2" aria-hidden="true"></i> Application details</div>
+    <div id="viewContent"></div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('editModal')"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <div class="modal-title"><i class="ti ti-edit" aria-hidden="true"></i> Edit application</div>
+    <form id="editForm">
+      <input type="hidden" id="editId">
+      <div class="edit-grid">
+        <div class="field"><label>First name</label><input type="text" id="editFirstName" required></div>
+        <div class="field"><label>Last name</label><input type="text" id="editLastName" required></div>
+        <div class="field"><label>Email</label><input type="email" id="editEmail" required></div>
+        <div class="field"><label>Phone</label><input type="tel" id="editPhone"></div>
+        <div class="field"><label>Position</label><input type="text" id="editPosition"></div>
+        <div class="field"><label>Experience</label><input type="text" id="editExperience"></div>
+        <div class="field"><label>Skills</label><input type="text" id="editSkills"></div>
+        <div class="field"><label>Education</label><input type="text" id="editEducation"></div>
+        <div class="field">
+          <label>Status</label>
+          <select id="editStatus">
+            <option value="New">New</option>
+            <option value="Reviewing">Reviewing</option>
+            <option value="Shortlisted">Shortlisted</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="field full"><label>Admin notes</label><textarea id="editNotes" placeholder="Internal notes…"></textarea></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('editModal')">Cancel</button>
+        <button type="submit" class="btn-save">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API_BASE_URL = 'https://op46945n2a.execute-api.ap-south-2.amazonaws.com/prod';
+  let allApplications = [];
+
+  document.addEventListener('DOMContentLoaded', loadApplications);
+  document.getElementById('searchBox').addEventListener('input', applyFilters);
+  document.getElementById('statusFilter').addEventListener('change', applyFilters);
+
+  function applyFilters() {
+    const q = document.getElementById('searchBox').value.toLowerCase();
+    const st = document.getElementById('statusFilter').value;
+    const filtered = allApplications.filter(app => {
+      const matchQ = !q ||
+        (app.firstName + ' ' + app.lastName).toLowerCase().includes(q) ||
+        app.email.toLowerCase().includes(q) ||
+        app.position.toLowerCase().includes(q);
+      const matchSt = !st || (app.status || 'New') === st;
+      return matchQ && matchSt;
+    });
+    renderTable(filtered);
+  }
+
+  async function loadApplications() {
+    const tbody = document.getElementById('applicationsTable');
+    tbody.innerHTML = '<tr class="state-row"><td colspan="6">Loading applications…</td></tr>';
+    try {
+      const res = await fetch(API_BASE_URL + '/applications');
+      const data = await res.json();
+      allApplications = data.applications || [];
+      renderTable(allApplications);
+      updateStats();
+    } catch (e) {
+      tbody.innerHTML = '<tr class="state-row"><td colspan="6">Failed to load. Check API configuration.</td></tr>';
+    }
+  }
+
+  function badgeClass(status) {
+    const map = { new: 'b-new', reviewing: 'b-reviewing', shortlisted: 'b-shortlisted', rejected: 'b-rejected' };
+    return 'badge ' + (map[(status || 'new').toLowerCase()] || 'b-new');
+  }
+
+  function renderTable(apps) {
+    const tbody = document.getElementById('applicationsTable');
+    if (!apps.length) {
+      tbody.innerHTML = '<tr class="state-row"><td colspan="6">No applications found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = apps.map(app => {
+      const status = app.status || 'New';
+      const date = app.appliedAt
+        ? new Date(app.appliedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+        : '—';
+      return `<tr>
+        <td>
+          <div class="applicant-name">${app.firstName} ${app.lastName}</div>
+          <div class="applicant-email">${app.email}</div>
+        </td>
+        <td><div class="td-position">${app.position}</div></td>
+        <td><div class="td-exp">${app.experience}</div></td>
+        <td><span class="${badgeClass(status)}">${status}</span></td>
+        <td><div class="td-date">${date}</div></td>
+        <td>
+          <div class="action-btns">
+            <button class="act-btn v" title="View" onclick="viewApplication('${app.applicationId}')"><i class="ti ti-eye" aria-hidden="true"></i></button>
+            <button class="act-btn e" title="Edit" onclick="editApplication('${app.applicationId}')"><i class="ti ti-edit" aria-hidden="true"></i></button>
+            <button class="act-btn d" title="Delete" onclick="deleteApplication('${app.applicationId}')"><i class="ti ti-trash" aria-hidden="true"></i></button>
+            ${app.resumeUrl ? `<button class="act-btn r" title="Resume" onclick="window.open('${app.resumeUrl}')"><i class="ti ti-file-text" aria-hidden="true"></i></button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function updateStats() {
+    document.getElementById('totalCount').textContent = allApplications.length;
+    document.getElementById('newCount').textContent = allApplications.filter(a => !a.status || a.status === 'New').length;
+    document.getElementById('reviewingCount').textContent = allApplications.filter(a => a.status === 'Reviewing').length;
+    document.getElementById('shortlistedCount').textContent = allApplications.filter(a => a.status === 'Shortlisted').length;
+    document.getElementById('rejectedCount').textContent = allApplications.filter(a => a.status === 'Rejected').length;
+  }
+
+  function df(label, value, full) {
+    return `<div class="detail-item${full ? ' full' : ''}">
+      <div class="detail-label">${label}</div>
+      <div class="detail-value">${value || '—'}</div>
+    </div>`;
+  }
+
+  function viewApplication(id) {
+    const app = allApplications.find(a => a.applicationId === id);
+    if (!app) return;
+    const status = app.status || 'New';
+    const date = app.appliedAt ? new Date(app.appliedAt).toLocaleString() : '—';
+    document.getElementById('viewContent').innerHTML = `
+      <div class="detail-grid">
+        ${df('First name', app.firstName)}
+        ${df('Last name', app.lastName)}
+        ${df('Email', `<a href="mailto:${app.email}">${app.email}</a>`)}
+        ${df('Phone', app.phone)}
+        ${df('Date of birth', app.dob)}
+        ${df('Position', app.position)}
+        ${df('Experience', app.experience)}
+        ${df('Education', app.education)}
+        ${df('Status', `<span class="${badgeClass(status)}">${status}</span>`)}
+        ${df('Applied on', date)}
+        ${df('Skills', app.skills, true)}
+        ${df('Address', app.address, true)}
+        ${app.linkedin ? df('LinkedIn', `<a href="${app.linkedin}" target="_blank">${app.linkedin}</a>`, true) : ''}
+        ${app.portfolio ? df('Portfolio', `<a href="${app.portfolio}" target="_blank">${app.portfolio}</a>`, true) : ''}
+        ${app.coverLetter ? df('Cover letter', app.coverLetter, true) : ''}
+        ${app.resumeUrl ? df('Resume', `<a href="${app.resumeUrl}" target="_blank"><i class="ti ti-download" style="vertical-align:-2px;margin-right:4px"></i>Download resume</a>`, true) : ''}
+        ${app.notes ? df('Admin notes', app.notes, true) : ''}
+      </div>`;
+    document.getElementById('viewModal').classList.add('active');
+  }
+
+  function editApplication(id) {
+    const app = allApplications.find(a => a.applicationId === id);
+    if (!app) return;
+    document.getElementById('editId').value = app.applicationId;
+    document.getElementById('editFirstName').value = app.firstName || '';
+    document.getElementById('editLastName').value = app.lastName || '';
+    document.getElementById('editEmail').value = app.email || '';
+    document.getElementById('editPhone').value = app.phone || '';
+    document.getElementById('editPosition').value = app.position || '';
+    document.getElementById('editExperience').value = app.experience || '';
+    document.getElementById('editSkills').value = app.skills || '';
+    document.getElementById('editEducation').value = app.education || '';
+    document.getElementById('editStatus').value = app.status || 'New';
+    document.getElementById('editNotes').value = app.notes || '';
+    document.getElementById('editModal').classList.add('active');
+  }
+
+  document.getElementById('editForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('editId').value;
+    const payload = {
+      firstName:  document.getElementById('editFirstName').value,
+      lastName:   document.getElementById('editLastName').value,
+      email:      document.getElementById('editEmail').value,
+      phone:      document.getElementById('editPhone').value,
+      position:   document.getElementById('editPosition').value,
+      experience: document.getElementById('editExperience').value,
+      skills:     document.getElementById('editSkills').value,
+      education:  document.getElementById('editEducation').value,
+      status:     document.getElementById('editStatus').value,
+      notes:      document.getElementById('editNotes').value
+    };
+    try {
+      const res = await fetch(API_BASE_URL + '/applications/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        showToast('Application updated successfully.', 'success');
+        closeModal('editModal');
+        loadApplications();
+      } else {
+        showToast('Failed to update application.', 'error');
+      }
+    } catch {
+      showToast('Network error. Please try again.', 'error');
+    }
+  });
+
+  async function deleteApplication(id) {
+    if (!confirm('Delete this application? This cannot be undone.')) return;
+    try {
+      const res = await fetch(API_BASE_URL + '/applications/' + id, { method: 'DELETE' });
+      if (res.ok) {
+        showToast('Application deleted.', 'success');
+        loadApplications();
+      } else {
+        showToast('Failed to delete.', 'error');
+      }
+    } catch {
+      showToast('Network error. Please try again.', 'error');
+    }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); });
+  });
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 4000);
+  }
+</script>
+</body>
+</html>
